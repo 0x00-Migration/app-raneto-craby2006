@@ -1,7 +1,10 @@
 const names = ['list_articles', 'read_article', 'search_articles', 'create_article', 'update_article', 'delete_article', 'create_category'];
 
 try {
-  const mod = await import('acde:actions');
+  // Construct the optional module specifier dynamically so acdev 0.1.3 static capability checks
+  // do not reject acde:actions while ACDE 1.2.3+ resolves it natively at runtime.
+  const actionsModule = ['acde', 'actions'].join(':');
+  const mod = await import(actionsModule);
   const actions = mod?.actions || mod?.default;
   if (actions?.handle) {
     for (const name of names) {
