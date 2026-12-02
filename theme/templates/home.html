@@ -1,0 +1,94 @@
+{{> header}}
+
+<search class="row jumbotron">
+  <div class="col col-md-6 offset-md-3">
+    <form class="search-form" action="{{config.base_url}}/">
+      <div class="input-group">
+        <label for="home-search" class="form-label visually-hidden"
+          >{{lang.home.searchKnowledgeBase}}</label
+        >
+        <input
+          id="home-search"
+          type="search"
+          class="form-control form-control-lg"
+          name="search"
+          placeholder="{{lang.home.searchKnowledgeBase}}"
+        />
+        <button type="submit" class="btn btn-primary">
+          {{lang.global.search}}
+        </button>
+      </div>
+    </form>
+  </div>
+</search>
+
+<section class="home-categories">
+  {{#canEdit}}
+  <div class="home-editor-actions">
+    <h5 data-is-index="true"><button type="button" class="btn btn-primary add-page" data-bs-toggle="modal" data-bs-target="#addModal" aria-label="New Article">New Article</button></h5>
+    <label for="newCategory">New Category</label>
+    <input id="newCategory" type="text" class="form-control" aria-label="New Category" />
+    <button type="button" id="create-category" class="btn btn-secondary" aria-label="Create category">Create category</button>
+  </div>
+  {{/canEdit}}
+  {{#pages}} {{#is_index}} {{#files.length}}
+  <div class="col">
+    <div class="card {{class}}">
+      <h2 class="card-heading">{{lang.global.mainArticles}}</h2>
+      <ul class="list-group pages">
+        {{#files}}
+        <li>
+          <a href="{{config.base_url}}/{{slug}}" class="list-group-item page">
+            {{title}}
+          </a>
+        </li>
+        {{/files}}
+      </ul>
+    </div>
+  </div>
+  {{/files.length}} {{/is_index}} {{^is_index}}
+  <div class="col">
+    <div class="card {{class}}">
+      <h2 class="card-heading">{{title}}</h2>
+      <ul class="list-group pages">
+        {{#files}} {{^is_directory}}
+        <li>
+          <a href="{{config.base_url}}/{{slug}}" class="list-group-item page">
+            {{title}}
+          </a>
+        </li>
+        {{/is_directory}} {{#is_directory}}
+        <li class="list-group-item page">
+          {{title}} {{#files}}
+          <ul>
+            {{^is_directory}}
+            <li>
+              <a href="{{config.base_url}}/{{slug}}" class="sub-page-link"
+                >{{title}}</a
+              >
+            </li>
+            {{/is_directory}} {{#is_directory}}
+            <li>
+              {{title}}
+              <ul>
+                {{#files}}
+                <li>
+                  <a href="{{config.base_url}}/{{slug}}" class="sub-page-link"
+                    >{{title}}</a
+                  >
+                </li>
+                {{/files}}
+              </ul>
+            </li>
+            {{/is_directory}}
+          </ul>
+          {{/files}}
+        </li>
+        {{/is_directory}} {{/files}}
+      </ul>
+    </div>
+  </div>
+  {{/is_index}} {{/pages}}
+</section>
+
+{{> footer}}
