@@ -1,7 +1,7 @@
 # Project Roadmap — Raneto for Dopame OS
 
 - **Project**: Raneto for Dopame OS (`0x00-Migration/app-raneto-craby2006`)
-- **Workspace**: `C:\Users\freen\.openmausbot\workspaces\a1a77bb1-7c5f-4960-8ef6-02c08b5f9dc4\raneto-workspace\app-raneto-craby2006`
+- **Workspace**: repository root (local checkout path varies by machine).
 - **Priority Order (Approved 2026-12-02)**:
   - **P0**: 100% of official core checklist items (CF-1..CF-4) passing on real ACDE runtime with file persistence & restart verification.
   - **P1**: Steward AI UI semantic operability (+10).

@@ -8,6 +8,31 @@ A self-contained, offline-first migration of **Raneto** (Markdown-powered Knowle
 - **Default theme**: [@raneto/theme-default](https://github.com/raneto/theme-default) `v0.9.0` (MIT License, vendored locally with zero CDN requests)
 - **License preservation**: Full upstream MIT license is preserved in [`LICENSE`](./LICENSE) and [`upstream/LICENSE`](./upstream/LICENSE).
 
+### Third-party resources and licenses
+
+The following front-end resources are shipped with the app. Their license texts are included in [`third-party-licenses/`](./third-party-licenses/); the unmodified package dependencies installed by Bun retain their own license files in `node_modules`.
+
+| Shipped resource | Version | License | Local license text |
+| --- | --- | --- | --- |
+| Bootstrap | 5.3.8 | MIT | [`bootstrap.txt`](./third-party-licenses/bootstrap.txt) |
+| DOMPurify | 3.3.2 | Apache-2.0 OR MPL-2.0 (distributed under Apache-2.0) | [`dompurify.txt`](./third-party-licenses/dompurify.txt) |
+| highlight.js | 11.11.1 | BSD-3-Clause | [`highlight.js.txt`](./third-party-licenses/highlight.js.txt) |
+| jQuery | 4.0.0 | MIT | [`jquery.txt`](./third-party-licenses/jquery.txt) |
+| Marked | 17.0.4 | MIT (bundled Markdown notice: BSD-style terms) | [`marked.txt`](./third-party-licenses/marked.txt) |
+| SweetAlert2 | 11.26.22 | MIT | [`sweetalert2.txt`](./third-party-licenses/sweetalert2.txt) |
+| CodeMirror 6 (`public/scripts/editor.js`) | 6.0.2 basic setup | MIT | [`codemirror.txt`](./third-party-licenses/codemirror.txt) |
+| Raneto default theme (`public/v0.5.0/`) | 0.9.0 | MIT | Upstream attribution and MIT text in [`LICENSE`](./LICENSE) |
+
+Other non-MIT package dependencies are `lunr-languages@1.14.0` (MPL-1.1), `session-file-store@1.5.0` (Apache-2.0), `glob@13.0.6` (BlueOak-1.0.0; individual source files may carry their own notices), and `sanitize-filename@1.6.3` (WTFPL OR ISC). Their package license texts are supplied by the frozen Bun install.
+
+## What changed from upstream
+
+Raneto v0.18.1 was adapted to the ACDE app runtime: local writable data and sessions, an `AF_UNIX` socket entry point, bundled offline assets, and the default local editor account. The migration also adds accessible controls and seven Steward Direct Actions, plus Markdown import/export, revision history and trash recovery, tags/TOC/backlinks, and quick navigation/editor formatting. The itemized source-level changes and reasons are in [`patches/PATCHES.md`](./patches/PATCHES.md).
+
+## Services and communication
+
+The Express backend is bundled with the app and started by ACDE. Its HTTP traffic uses the local `AF_UNIX` socket supplied by the ACDE runtime. No service, database, CDN, or account needs to be installed or configured on site; the editor account below is local to this app.
+
 ## Local editor account
 
 The pre-configured local editor credentials (also displayed on `/login`) are:
@@ -98,4 +123,8 @@ acdev test --workers 1
 
 ## AI tools disclosure
 
-AI engineering assistants were used for upstream source auditing, Dopame OS migration design and implementation, documentation authoring, and automated unit/E2E test authoring. All runtime fixes, security guards, and verification evidence are recorded in [`patches/PATCHES.md`](./patches/PATCHES.md) and [`ROADMAP.md`](./ROADMAP.md).
+- **OpenMausBot (MausBot, Cosmo, Ziggy)** coordinated requirements, implementation, independent QA, and release review.
+- **OpenAI Codex / GPT** assisted with source analysis, migration implementation, documentation, and test authoring/review.
+- **Google Antigravity / Gemini** assisted with development and source review.
+
+Human approval governed the project priorities and final release. The source changes and verification record are documented in [`patches/PATCHES.md`](./patches/PATCHES.md) and [`ROADMAP.md`](./ROADMAP.md). The complete Dopame OS Linux desktop image and its WebView runtime have not been tested here; Linux x86_64 backend/socket behavior was tested separately under WSL2.
