@@ -15,6 +15,11 @@ The same credentials are shown on the login page. This account is for the local 
 
 Markdown pages, sessions, and the generated session secret are stored under `$ACDE_APP_DATA`. The app has no database or external service dependency. Theme browser assets are local; backend templates, translations, and starter pages are bundled by `bun run sync-assets`.
 
+## Steward AI integration
+
+- **Semantic UI operability**: Home and page editor controls, per-category `Add page in <Category>` buttons, header `Search` button, CodeMirror 6 (`role="textbox"`, `aria-label="Markdown editor"`), and status/alert live regions are operable purely via semantic roles and labels.
+- **Direct actions**: `acde.config.jsonc` declares seven structured actions (`list_articles`, `read_article`, `search_articles`, `create_article`, `update_article`, `delete_article`, `create_category`) with JSON schemas and risk annotations, backed by `/api/actions/*` and an optional dynamic `import('acde:actions')` browser bridge (`public/scripts/acde-actions.js`) loaded on every page.
+
 ## Development checks
 
 ```sh
@@ -26,7 +31,7 @@ bun run test:unit
 acdev test --workers 1
 ```
 
-Unit tests pass (4 tests, 0 failures). All three headless E2E files pass on the real ACDE 1.2.3 runtime when run serially (3 passed, 0 failed): the original M1 smoke, a full visible-UI CF-1..CF-4 workflow, and a semantic-locator-only Steward workflow. They cover category/article creation, English and Chinese body search, CodeMirror 6 editing, persistence across ACDE reloads, deletion and logout. Serial execution avoids concurrent windows sharing the same app id and persisted data. Independent QA has verified M2 (P0 core checklist) and M3 (P1 Steward semantic operability) as PASS, including clean-directory `bun install --frozen-lockfile`, `acdev check --platform linux`, and `acdev build`.
+Unit tests pass (5 tests, 0 failures, 30 assertions). All four headless E2E files pass on the real ACDE 1.2.3 runtime when run serially (4 passed, 0 failed): the original M1 smoke, a full visible-UI CF-1..CF-4 workflow, a semantic-locator-only Steward workflow, and a Steward direct-actions workflow. They cover category/article creation, English and Chinese body search, CodeMirror 6 editing, persistence across ACDE reloads, deletion, logout, and all seven direct actions. Serial execution avoids concurrent windows sharing the same app id and persisted data. Independent QA has verified M2 (P0 core checklist), M3 (P1 Steward semantic operability), and M4 (P2 Steward direct actions) as PASS, including clean-directory `bun install --frozen-lockfile`, `acdev check --platform linux`, and `acdev build`.
 
 ## Attribution and AI disclosure
 

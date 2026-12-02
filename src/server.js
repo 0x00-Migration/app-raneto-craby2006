@@ -5,6 +5,7 @@ import { initializeData } from './dataInit.js';
 import { renderTemplate } from './templateEngine.js';
 import { TRANSLATIONS } from './generated/bundledAssets.js';
 import { createDesktopSession } from './desktopSession.js';
+import { createActionsRouter } from './actionsRouter.js';
 
 const { contentDir, viewsDir, sessionSecret } = await initializeData();
 globalThis.__ranetoTranslations = TRANSLATIONS;
@@ -19,5 +20,6 @@ Object.assign(config, {
   session_secret: sessionSecret, csp_nonce: false, base_url: '',
   templateEngine: renderTemplate, templateViewDir: viewsDir, translations: TRANSLATIONS,
 });
+config.actionsRouter = createActionsRouter(config);
 const app = initialize(config);
 app.listen(Number(process.env.PORT) || 3000, () => console.log('Raneto ready'));

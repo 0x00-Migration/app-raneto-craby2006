@@ -182,6 +182,8 @@ function initialize(config) {
     router.use('/translations', express.static(path.normalize(path.join(__dirname, 'translations'))));
   }
 
+  if (config.actionsRouter) router.use('/api/actions', config.actionsRouter);
+
   // HTTP Authentication
   if (
     config.authentication === true ||

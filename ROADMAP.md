@@ -25,10 +25,10 @@
 | --- | --- | --- | --- | --- | --- |
 | **M0** | P0 | Discovery, Source Audit & Migration Design Review (`PRD.md`, `TECHNICAL_DESIGN.md`, `ROADMAP.md`) | MausBot | None | **PASSED (2026-12-02)** |
 | **M1** | P0 | Toolchain Setup (Bun + `acdev 1.2.3`), CI Version Verification, Runtime Experiments, Minimal Runnable Baseline & Anti-Reclaim Push | MausBot + Cosmo | M0 passed | **PASSED (2026-12-02, commit `0f1f3b7`, CI #46901468428)** |
-| **M2** | P0 | Core Functional Parity (CF-1..CF-4), File Persistence, Restart Verification & CJK Search | Cosmo → Ziggy → MausBot | M1 passed | **PASSED (2026-12-02, Ziggy Independent QA PASS)** |
-| **M3** | P1 | Steward AI Semantic Operability (+10 Bonus) | Cosmo → Ziggy → MausBot | M2 passed | **PASSED (2026-12-02, Ziggy Independent QA PASS)** |
-| **M4** | P2 | Steward AI Direct Actions (+15 Bonus) | Cosmo → Ziggy → MausBot | M3 passed | **NEXT** |
-| **M5** | P3 | Practical Value-Add New Features (No Bloat) | Cosmo → Ziggy → MausBot | M2–M4 passed | **NOT STARTED** |
+| **M2** | P0 | Core Functional Parity (CF-1..CF-4), File Persistence, Restart Verification & CJK Search | Cosmo → Ziggy → MausBot | M1 passed | **PASSED (2026-12-02, commit `06e0200`, CI #46910136701)** |
+| **M3** | P1 | Steward AI Semantic Operability (+10 Bonus) | Cosmo → Ziggy → MausBot | M2 passed | **PASSED (2026-12-02, commit `06e0200`, CI #46910136701)** |
+| **M4** | P2 | Steward AI Direct Actions (+15 Bonus) | Cosmo → Ziggy → MausBot | M3 passed | **PASSED (2026-12-02, Ziggy Independent QA PASS)** |
+| **M5** | P3 | Practical Value-Add New Features (No Bloat) | Cosmo → Ziggy → MausBot | M2–M4 passed | **NEXT** |
 | **M6** | P0 | Clean-Room Final Audit, Competition `README.md` & Release Readiness | Ziggy + MausBot → winston | M1–M5 passed | **NOT STARTED** |
 
 ---
@@ -53,7 +53,7 @@
 ---
 
 ### M2 — Core Functional Parity & Persistence Hardening (P0 — Official Core Checklist)
-- **Status**: **PASSED** (2026-12-02 — @Ziggy Independent QA **PASS**)
+- **Status**: **PASSED** (2026-12-02 — @Ziggy Independent QA **PASS**, commit `06e0200`, CI `#46910136701`)
 - **Verified Deliverables**:
   1. All 4 official checklist items (**CF-1..CF-4**) verified end-to-end via pure-UI real ACDE 1.2.3 suite `e2e/core-checklist.e2e.ts` (zero `fetch`/`evaluate`/CSS shortcuts): category listing & Markdown rendering, English + Chinese body search, invalid & valid default login (`raneto_editor` / `Raneto@Dopame2026!`), online create/edit/save/delete with `app.reload()` persistence, category creation & sidebar/home visibility, and logout persistence.
   2. Unit test suite (`test/dataInit.test.js`, `test/desktopSession.test.js`, `test/search-and-paths.test.js`): 4/4 PASS (17 assertions).
@@ -63,7 +63,7 @@
 ---
 
 ### M3 — Steward AI Semantic Operability (P1 — +10 Bonus)
-- **Status**: **PASSED** (2026-12-02 — @Ziggy Independent QA **PASS**)
+- **Status**: **PASSED** (2026-12-02 — @Ziggy Independent QA **PASS**, commit `06e0200`, CI `#46910136701`)
 - **Verified Deliverables**:
   1. Home editor toolbar (`New Category`, `Create category`, `New Article`), distinct per-category `Add page in <Category>` & `Add page in Main Articles` controls, explicit header `Search` submit button, Login `Back to Knowledge Base` link, and accessible status/alert live regions (`#edit-status`, `#category-status`).
   2. CodeMirror 6 `.cm-content` exposed as `role="textbox"`, `aria-multiline="true"`, `aria-label="Markdown editor"` (including MutationObserver sync).
@@ -72,26 +72,24 @@
 ---
 
 ### M4 — Steward AI Direct Actions (P2 — +15 Bonus)
-- **Status**: **NEXT**
-- **Dependencies**: M3 passed (confirmed that `"actions"` in `acde.config.jsonc` + dynamic `import('acde:actions')` passes untouched `0.1.3` CI while executing natively on `1.2.3` runtime)
-- **Tasks**:
-  1. Declare structured `actions` in `acde.config.jsonc` covering all 4 core items (`list_articles`, `read_article`, `search_articles`, `create_article`, `update_article`, `delete_article`, `create_category`) with strict JSON Schemas and accurate `toolRisk`/`destructive` annotations.
-  2. Implement `/api/actions/*` backend handlers (reusing Raneto's existing core modules and strict path-traversal guards) and `public/scripts/acde-actions.js` using graceful dynamic `await import('acde:actions')`.
-  3. Verify all actions via `acdev action` / `e2e/steward-actions.e2e.ts` on real ACDE 1.2.3 runtime AND verify untouched `0.1.3` GitHub Actions CI remains green.
-  4. Independent QA by **@Ziggy**.
-- **Exit Gate**: All actions registered without warnings, independently verified **PASS** by @Ziggy, and `0.1.3` CI green on `main`.
+- **Status**: **PASSED** (2026-12-02 — @Ziggy Independent QA **PASS** for M4 & M1–M3 full regression)
+- **Verified Deliverables**:
+  1. Declared 7 structured actions in `acde.config.jsonc` (`list_articles`, `read_article`, `search_articles`, `create_article`, `update_article`, `delete_article`, `create_category`) with strict JSON Schemas and accurate `readOnly` / `destructive` / `toolRisk` annotations.
+  2. Implemented `src/actionsRouter.js` mounted at `/api/actions/*` ahead of Raneto's wildcard route, reusing Raneto's core content/page/search modules with path-traversal and symlink-escape guards, structured error responses (`invalid_args`, `not_found`, `already_exists`), and `.md.del` soft-delete convention without weakening existing `/rn-*` UI auth gates.
+  3. Added optional dynamic `import('acde:actions')` browser bridge (`public/scripts/acde-actions.js`) loaded across all pages (including `login.html`), forwarding abort signals cleanly and degrading silently outside ACDE 1.2.3.
+  4. Verified independently by @Ziggy: `bun run test:unit` (5/5 PASS, 30 assertions), `acdev check --platform linux`, `acdev build`, clean-directory build (`bun install --frozen-lockfile`, `acdev check --platform linux`, `acdev build`), and serial full E2E regression `acdev test --workers 1` (4/4 files PASS, 0 failed, including `e2e/steward-actions.e2e.ts`).
 
 ---
 
 ### M5 — Practical Value-Add New Features (P3 — Up to +20 Bonus)
-- **Status**: **NOT STARTED**
-- **Dependencies**: M2–M4 passed (select only high-value, low-complexity features that keep core rock-solid)
+- **Status**: **NEXT**
+- **Dependencies**: M2–M4 passed (select only high-value, low-complexity features that keep core rock-solid and avoid bloat)
 - **Candidate Features**:
   1. **NF-1**: Local `.md` import & single-article / full-KB export.
   2. **NF-2**: Automatic Markdown revision history, diff preview, one-click restore, and Deleted Trash restore view.
   3. **NF-3**: YAML `tags` filter view, automatic `[[wikilink]]`/internal Backlinks panel, and interactive Table of Contents.
   4. **NF-4**: Quick Command Palette (`Ctrl+K`) + accessible Markdown Formatting Toolbar.
-- **Exit Gate**: Implemented features independently verified **PASS** by @Ziggy with zero regressions to P0–P2.
+- **Exit Gate**: Implemented features independently verified **PASS** by @Ziggy with zero regressions to P0–P2 and green official CI on `main`.
 
 ---
 
