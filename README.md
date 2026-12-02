@@ -1,26 +1,80 @@
 # Raneto for Dopame OS
 
-Raneto is a Markdown-powered knowledge base. This project migrates upstream Raneto v0.18.1 to Dopame OS and keeps its Express, Mustache, Marked, and Lunr architecture. Upstream source and the MIT license are preserved in `upstream/` and `LICENSE`; the default theme v0.9.0 is included locally.
+A self-contained, offline-first migration of **Raneto** (Markdown-powered Knowledge Base) to **Dopame OS**, preserving upstream Raneto's Express, Mustache, Marked, Lunr, CodeMirror 6, and default theme architecture with zero external databases, zero cloud dependencies, and zero native addons.
+
+## Upstream attribution & license
+
+- **Upstream project**: [ryanlelek/Raneto](https://github.com/ryanlelek/Raneto) `v0.18.1` (MIT License)
+- **Default theme**: [@raneto/theme-default](https://github.com/raneto/theme-default) `v0.9.0` (MIT License, vendored locally with zero CDN requests)
+- **License preservation**: Full upstream MIT license is preserved in [`LICENSE`](./LICENSE) and [`upstream/LICENSE`](./upstream/LICENSE).
 
 ## Local editor account
 
-The initial local account is:
+The pre-configured local editor credentials (also displayed on `/login`) are:
 
-- Username: `raneto_editor`
-- Password: `Raneto@Dopame2026!`
+- **Username**: `raneto_editor`
+- **Password**: `Raneto@Dopame2026!`
 
-The same credentials are shown on the login page. This account is for the local competition app.
+## Data storage & offline runtime
 
-## Data and runtime
+- All mutable user data lives under `$ACDE_APP_DATA`:
+  - `$ACDE_APP_DATA/content/pages` — Markdown articles (`.md`), soft-deleted articles (`.md.del`), and category directories (seeded automatically on first launch).
+  - `$ACDE_APP_DATA/history` — Automatic pre-edit Markdown revision snapshots (up to 20 per article).
+  - `$ACDE_APP_DATA/sessions` & `$ACDE_APP_DATA/.session_secret` — Local session persistence across reloads and restarts.
+- **External services / databases**: None. Runs 100% locally over the ACDE runtime socket with all CSS/JS/font/icon assets bundled locally.
+- **Bundled templates & translations**: Synced via `bun run sync-assets` into `src/generated/bundledAssets.js` (no `backend.files` dependency, keeping compatibility with both the untouched `acdev 0.1.3` CI workflow and `acdev 1.2.3` runtime).
+- **Detailed migration patches & runtime findings**: Documented item-by-item in [`patches/PATCHES.md`](./patches/PATCHES.md).
 
-Markdown pages, sessions, and the generated session secret are stored under `$ACDE_APP_DATA`. The app has no database or external service dependency. Theme browser assets are local; backend templates, translations, and starter pages are bundled by `bun run sync-assets`.
+## Official core checklist verification (CF-1..CF-4)
+
+1. **CF-1 — Category directory listing & Markdown rendering**:
+   - Launch the app; the Home page (`/`) lists seeded categories and root articles (`Main Articles`).
+   - Open any article (e.g., `Getting Started` or `Dopame Offline Guide`) and verify headings, lists, links, tables, inline code, and syntax-highlighted code blocks render cleanly offline.
+2. **CF-2 — Full-text search (English & CJK)**:
+   - Use the search box in the header or Home page and submit (press Enter or click `Search`).
+   - Search an English body term (e.g., `markdown`) or a Chinese body term (e.g., `知识库`) and verify matching articles and excerpts are returned.
+3. **CF-3 — Documented login & online article CRUD with file persistence**:
+   - Click `Login`, sign in with `raneto_editor` / `Raneto@Dopame2026!`, and verify login persists after reload.
+   - Create an article (`New Article` or `Add page in <Category>`), open it, click `Actions` → `Edit`, modify content in the CodeMirror 6 editor, and click `Save`.
+   - Reload the app to confirm changes persisted to `$ACDE_APP_DATA/content/pages/*.md`.
+   - Delete an article via `Actions` → `Delete` → `Yes` and confirm removal persists after reload (soft-deleted as `*.md.del`).
+   - Log out via the `raneto_editor` menu and confirm unauthenticated writes redirect to `/login` (and API write endpoints return HTTP `401`).
+4. **CF-4 — Category creation & navigation visibility**:
+   - While logged in, enter a category name (ASCII or Unicode/CJK) in `New Category` on Home or the article sidebar and click `Create category` (or press Enter).
+   - Verify the new category appears immediately on Home and in the sidebar navigation, persists across reload, and can receive new articles.
 
 ## Steward AI integration
 
-- **Semantic UI operability**: Home and page editor controls, per-category `Add page in <Category>` buttons, header `Search` button, CodeMirror 6 (`role="textbox"`, `aria-label="Markdown editor"`), and status/alert live regions are operable purely via semantic roles and labels.
-- **Direct actions**: `acde.config.jsonc` declares seven structured actions (`list_articles`, `read_article`, `search_articles`, `create_article`, `update_article`, `delete_article`, `create_category`) with JSON schemas and risk annotations, backed by `/api/actions/*` and an optional dynamic `import('acde:actions')` browser bridge (`public/scripts/acde-actions.js`) loaded on every page.
+### 1. Semantic UI operability (P1)
+- All interactive controls expose unambiguous semantic roles and accessible names (`New Category`, `Create category`, `New Article`, per-category `Add page in <Category>` / `Add page in Main Articles`, explicit header `Search` button, Login `Back to Knowledge Base`, accessible `role="status"` / `role="alert"` feedback).
+- CodeMirror 6 exposes `role="textbox"`, `aria-multiline="true"`, and `aria-label="Markdown editor"` for direct semantic editing.
+- Verified end-to-end by [`e2e/core-checklist.e2e.ts`](./e2e/core-checklist.e2e.ts) and [`e2e/steward-semantics.e2e.ts`](./e2e/steward-semantics.e2e.ts) using semantic locators only (zero CSS `.locator()`, `evaluate()`, or `fetch()` shortcuts).
 
-## Development checks
+### 2. Steward Direct Actions (P2)
+Seven structured actions are declared in [`acde.config.jsonc`](./acde.config.jsonc) with JSON Schemas and risk annotations, bridged on every page via [`public/scripts/acde-actions.js`](./public/scripts/acde-actions.js) (using an optional dynamic import compatible with both `0.1.3` CI and `1.2.3` runtime) to `/api/actions/*` ([`src/actionsRouter.js`](./src/actionsRouter.js)):
+
+| Action | Risk / Destructive | Description |
+| --- | --- | --- |
+| `list_articles` | `readOnly` / `false` | List categories and articles (optional `category` filter). |
+| `read_article` | `readOnly` / `false` | Read article metadata, rendered body, and raw Markdown by `slug`. |
+| `search_articles` | `readOnly` / `false` | Full-text English & CJK search returning matching slugs, titles, and excerpts. |
+| `create_article` | `risky` / `false` | Create a Markdown article in root or a specified category. |
+| `update_article` | `risky` / `false` | Update an existing article's content and optional frontmatter (auto-snapshots history first). |
+| `delete_article` | `destructive` / `true` | Soft-delete an article (`*.md.del`) and remove it from active listings. |
+| `create_category` | `risky` / `false` | Create a new category directory immediately visible in navigation. |
+
+## Practical value-add features (P3 — zero new dependencies)
+
+1. **NF-1 — Local Markdown Import & Single/Full-KB Export**:
+   - **Verify**: On any article page click `Actions` → `Export .md` (`GET /api/export?slug=...`). On Home click `Export Knowledge Base` (`GET /api/export-all`) for a portable JSON backup. While logged in on Home, click `Import Markdown` to upload a `.md` file (or paste Markdown with a filename and optional category) via `POST /api/import`.
+2. **NF-2 — Automatic Revision History, Line Diff & Trash Restore**:
+   - **Verify**: Edit and save any article (via UI or `update_article`), then open `Actions` → `History` (`/_history/<slug>`) to inspect previous versions, view line-level diffs, and click `Restore revision` (`POST /api/history/restore`). Delete an article, open `Trash` (`/_trash`) in the header, and click `Restore` (`POST /api/trash/restore`) to bring the `.md.del` file back.
+3. **NF-3 — YAML Tags, Auto Table of Contents & Bidirectional Backlinks**:
+   - **Verify**: Add `Tags: guide, research` in frontmatter, include `##` / `###` headings, and link another article with `[[what-is-raneto]]`. Confirm clickable tag badges and `/_tags` filtering, `<nav aria-label="Table of contents">` anchor links, and automatic `Backlinks` listed on the target article.
+4. **NF-4 — Quick Command Palette (`Ctrl+K`) & Editor Formatting Toolbar**:
+   - **Verify**: Click `Quick Open` in the header (or press `Ctrl+K`) to filter and jump across articles, categories, and tags (`/api/quick-index`). Open `/edit` and use the accessible toolbar (`Heading`, `Bold`, `Italic`, `Code Block`, `Link`, `Checklist`, `Table`) to insert Markdown into CodeMirror 6 and save.
+
+## Build & verification commands
 
 ```sh
 bun install --frozen-lockfile
@@ -31,10 +85,17 @@ bun run test:unit
 acdev test --workers 1
 ```
 
-Unit tests pass (5 tests, 0 failures, 30 assertions). All four headless E2E files pass on the real ACDE 1.2.3 runtime when run serially (4 passed, 0 failed): the original M1 smoke, a full visible-UI CF-1..CF-4 workflow, a semantic-locator-only Steward workflow, and a Steward direct-actions workflow. They cover category/article creation, English and Chinese body search, CodeMirror 6 editing, persistence across ACDE reloads, deletion, logout, and all seven direct actions. Serial execution avoids concurrent windows sharing the same app id and persisted data. Independent QA has verified M2 (P0 core checklist), M3 (P1 Steward semantic operability), and M4 (P2 Steward direct actions) as PASS, including clean-directory `bun install --frozen-lockfile`, `acdev check --platform linux`, and `acdev build`.
+### Verified results (ACDE 1.2.3, independent QA)
+- **Unit tests**: `8 pass, 0 fail` (49 assertions across 5 test files).
+- **Platform check & build**: `acdev check --platform linux` and `acdev build` pass both in-place and from a clean copy (`bun install --frozen-lockfile` → `acdev check --platform linux` → `acdev build`).
+- **Real ACDE 1.2.3 serial E2E (`acdev test --workers 1`)**: **5/5 files passed, 0 failed**:
+  - `e2e/core-checklist.e2e.ts` (CF-1..CF-4 pure UI)
+  - `e2e/m1-smoke.e2e.ts` (core smoke + persistence + unauthenticated write block)
+  - `e2e/steward-semantics.e2e.ts` (P1 semantic-locator-only workflow)
+  - `e2e/steward-actions.e2e.ts` (P2 all 7 `acde.action` calls + persistence + error paths)
+  - `e2e/value-features.e2e.ts` (P3 NF-1..NF-4 UI workflows + reload persistence)
+- Serial execution (`--workers 1`) is required because all suites launch the same app ID and share persisted `$ACDE_APP_DATA`.
 
-## Attribution and AI disclosure
+## AI tools disclosure
 
-Upstream project: [Raneto](https://github.com/ryanlelek/Raneto), copyright the Raneto contributors, MIT License. Default theme: [@raneto/theme-default](https://github.com/raneto/theme-default), MIT License.
-
-AI tools assisted with source review, migration implementation, and test authoring. All runtime findings are recorded in `patches/PATCHES.md`.
+AI engineering assistants were used for upstream source auditing, Dopame OS migration design and implementation, documentation authoring, and automated unit/E2E test authoring. All runtime fixes, security guards, and verification evidence are recorded in [`patches/PATCHES.md`](./patches/PATCHES.md) and [`ROADMAP.md`](./ROADMAP.md).

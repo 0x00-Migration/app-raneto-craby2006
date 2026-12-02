@@ -13,6 +13,8 @@ import contents_handler from '../core/contents.js';
 import utils from '../core/utils.js';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
 function routeWildcard(config) {
   return async function (req, res, next) {
     // Skip if nothing matched the wildcard Regex
@@ -60,6 +62,7 @@ function routeWildcard(config) {
     }
 
     let content;
+    let tocItems = [];
     try {
       content = await fs.readFile(safeFilePath, 'utf8');
     } catch (error) {
@@ -98,6 +101,10 @@ function routeWildcard(config) {
         // Replace variables only for rendering, not for editing
         content = content_processors.processVars(content, config);
 
+        const rawMarkdown = await fs.readFile(safeFilePath, 'utf8');
+        const pageSlug = slug.replace(/^\/+|\/+$/g, '');
+        content = content.replace(/\[\[([^\]]+)\]\]/g, (_all, target) => `[${target}](/${encodeURI(target.trim())})`);
+
         // Render Table of Contents
         if (config.table_of_contents) {
           const tableOfContents = toc(
@@ -111,6 +118,12 @@ function routeWildcard(config) {
 
         marked.use(gfmHeadingId());
         content = sanitizeHtmlOutput(marked(content));
+        tocItems = config.featureStore ? (await import('../../../src/kbFeatures.js')).extractToc(rawMarkdown) : [];
+        const backlinks = config.featureStore ? await config.featureStore.backlinks(pageSlug) : [];
+        const tags = config.featureStore ? (await import('../../../src/kbFeatures.js')).parseTags(rawMarkdown).map((tag) => ({ tag })) : [];
+        if (tocItems.length) content = `<nav aria-label="Table of contents"><h2>Contents</h2><ul>${tocItems.map((item) => `<li><a href="#${encodeURIComponent(item.id)}">${escapeHtml(item.text)}</a></li>`).join('')}</ul></nav>${content}`;
+        if (tags.length) content += `<p class="article-tags">${tags.map((item) => `<a class="badge bg-secondary" href="/_tags/${encodeURIComponent(item.tag)}">${escapeHtml(item.tag)}</a>`).join(' ')}</p>`;
+        if (backlinks.length) content += `<section aria-label="Backlinks"><h2>Backlinks</h2><ul>${backlinks.map((item) => `<li><a href="/${encodeURI(item.slug)}">${escapeHtml(item.title)}</a></li>`).join('')}</ul></section>`;
       }
 
       const pageList = excludeImageDirectory(
@@ -130,6 +143,7 @@ function routeWildcard(config) {
         slug: slug.replace(/^\/+|\/+$/g, '').replace(/\/edit$/, ''),
         pages: buildNestedPages(pageList),
         meta,
+        toc: tocItems,
         content,
         current_url: `${req.protocol}://${req.get('host')}${
           config.path_prefix

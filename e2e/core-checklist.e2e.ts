@@ -80,8 +80,12 @@ test('CF-1..CF-4 through the visible Raneto interface', async ({ app }) => {
   await app.getByRole('button', { name: /Actions/i }).click()
   await app.getByRole('button', { name: 'Delete' }).click()
   await app.getByRole('button', { name: 'Yes' }).click()
+  await expect(app.getByRole('heading', { name: /Main Articles/i })).toBeVisible()
+  await expect(app.getByRole('link', { name: article })).toHaveCount(0)
   await expect(app.getByRole('heading', { name: article })).toHaveCount(0)
   await app.reload()
+  await expect(app.getByRole('heading', { name: /Main Articles/i })).toBeVisible()
+  await expect(app.getByRole('link', { name: article })).toHaveCount(0)
   await expect(app.getByRole('heading', { name: article })).toHaveCount(0)
 
   await app.getByRole('button', { name: 'raneto_editor' }).click()

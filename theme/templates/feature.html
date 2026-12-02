@@ -1,0 +1,9 @@
+{{> header}}
+<main class="container">
+<h1>{{meta.title}}</h1>
+{{#tags}}<p><a href="/_tags/{{encodedTag}}">{{tag}}</a></p>{{/tags}}
+{{#articles}}<article>{{#isTrash}}<span>{{title}}</span>{{#canEdit}} <button type="button" class="trash-restore" data-slug="{{slug}}">Restore</button>{{/canEdit}}{{/isTrash}}{{^isTrash}}<a href="/{{slug}}">{{title}}</a>{{/isTrash}}</article>{{/articles}}
+{{#revisions}}<section><h2>{{id}}</h2><pre>{{#diff}}<span class="diff-{{kind}}">{{kind}}: {{text}}
+</span>{{/diff}}</pre>{{#canEdit}}<button type="button" class="history-restore" data-slug="{{slug}}" data-id="{{id}}">Restore revision</button>{{/canEdit}}</section>{{/revisions}}
+</main>
+{{> footer}}

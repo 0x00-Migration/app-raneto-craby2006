@@ -46,6 +46,7 @@ function routePageEdit(config) {
     }
 
     try {
+      try { const old = await fs.readFile(filepath, 'utf8'); await config.featureStore?.snapshot(pathSlug(config.content_dir, filepath), old); } catch (error) { if (error.code !== 'ENOENT') throw error; }
       await fs.writeFile(filepath, sanitizedContent);
 
       res.json({
@@ -61,6 +62,8 @@ function routePageEdit(config) {
     }
   };
 }
+
+function pathSlug(root, file) { return file.slice(root.length).replaceAll('\\', '/').replace(/^\/+/, '').replace(/\.md$/i, ''); }
 
 // Exports
 export default routePageEdit;

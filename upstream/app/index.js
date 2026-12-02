@@ -183,6 +183,7 @@ function initialize(config) {
   }
 
   if (config.actionsRouter) router.use('/api/actions', config.actionsRouter);
+  if (config.featuresRouter) router.use(config.featuresRouter);
 
   // HTTP Authentication
   if (

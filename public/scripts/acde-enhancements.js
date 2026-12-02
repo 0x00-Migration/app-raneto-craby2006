@@ -6,6 +6,7 @@
       editor.setAttribute('aria-multiline', 'true');
       editor.setAttribute('aria-label', 'Markdown editor');
       editor.setAttribute('spellcheck', 'true');
+      document.querySelectorAll('[data-format]').forEach((button) => { button.disabled = false; });
     });
   };
   labelEditor();

@@ -25,6 +25,10 @@
 <section class="home-categories">
   {{#canEdit}}
   <div class="home-editor-actions card card-body mb-3" aria-label="Knowledge base editing">
+    <a href="{{config.base_url}}/api/export-all" class="btn btn-outline-secondary" aria-label="Export Knowledge Base" data-feature-export>Export Knowledge Base</a>
+    <a href="{{config.base_url}}/_trash" class="btn btn-outline-secondary">Trash</a>
+    <a href="{{config.base_url}}/_tags" class="btn btn-outline-secondary">Tags</a>
+    <details><summary>Import Markdown</summary><label for="import-file">Markdown file</label><input id="import-file" type="file" accept=".md,.markdown,text/markdown"><label for="import-name">Markdown filename</label><input id="import-name" type="text" placeholder="article.md"><label for="import-content">Or paste Markdown</label><textarea id="import-content" rows="5"></textarea><label for="import-category">Target category (optional)</label><input id="import-category" type="text"><button id="import-submit" type="button">Import</button><p id="import-status" role="status" aria-live="polite"></p></details>
     <div class="d-flex gap-2 align-items-end flex-wrap">
       <div><label for="newCategory" class="form-label">New Category</label>
         <input id="newCategory" type="text" class="form-control" aria-label="New Category" /></div>

@@ -6,6 +6,8 @@ import { renderTemplate } from './templateEngine.js';
 import { TRANSLATIONS } from './generated/bundledAssets.js';
 import { createDesktopSession } from './desktopSession.js';
 import { createActionsRouter } from './actionsRouter.js';
+import { createFeatureStore } from './kbFeatures.js';
+import { createFeaturesRouter } from './featuresRouter.js';
 
 const { contentDir, viewsDir, sessionSecret } = await initializeData();
 globalThis.__ranetoTranslations = TRANSLATIONS;
@@ -21,5 +23,7 @@ Object.assign(config, {
   templateEngine: renderTemplate, templateViewDir: viewsDir, translations: TRANSLATIONS,
 });
 config.actionsRouter = createActionsRouter(config);
+config.featureStore = createFeatureStore(config);
+config.featuresRouter = createFeaturesRouter(config);
 const app = initialize(config);
 app.listen(Number(process.env.PORT) || 3000, () => console.log('Raneto ready'));

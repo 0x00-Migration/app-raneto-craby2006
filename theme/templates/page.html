@@ -119,6 +119,8 @@
           {{lang.page.actions}}
         </button>
         <div class="dropdown-menu">
+          <a class="dropdown-item" href="{{config.base_url}}/api/export?slug={{slug}}" data-feature-export>Export .md</a>
+          <a class="dropdown-item" href="{{config.base_url}}/_history/{{slug}}">History</a>
           <a class="dropdown-item" href="{{config.base_url}}/{{slug}}/edit"
             >{{lang.page.editPage}}</a
           >

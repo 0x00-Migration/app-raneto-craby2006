@@ -95,6 +95,7 @@ export function createActionHandlers(config) {
       const target = articleTarget(args?.slug);
       await ensureNoSymlinkEscape(root, target.file, true);
       const previous = await fs.readFile(target.file, 'utf8');
+      await config.featureStore?.snapshot(target.slug, previous);
       const oldMeta = processors.processMeta(previous);
       const meta = { title: args.title ?? oldMeta.title ?? processors.slugToTitle(target.slug) };
       const description = args.description ?? oldMeta.description;

@@ -37,6 +37,8 @@
           <a href="{{config.base_url}}/" class="logo">{{config.site_title}}</a>
         </div>
         <div class="col-auto" id="search-and-login">
+          <button type="button" id="quick-open" class="btn btn-outline-secondary" aria-label="Quick Open">Quick Open</button>
+          <a href="{{config.base_url}}/_tags" class="btn btn-outline-secondary">Tags</a>
           {{#config.googleoauth}}
           <div class="float-end">
             {{#config.authentication}} {{#loggedIn}}
@@ -79,6 +81,7 @@
       </div>
     </div>
   </header>
+  <dialog id="quick-open-dialog" aria-label="Quick Open"><label for="quick-open-query">Quick Open</label><input id="quick-open-query" type="search"><ul id="quick-open-results"></ul><button type="button" id="quick-open-close">Close</button></dialog>
 
   <!-- Main -->
   <main class="container-fluid">
