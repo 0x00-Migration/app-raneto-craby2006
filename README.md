@@ -22,10 +22,11 @@ bun install --frozen-lockfile
 bun run sync-assets
 acdev check --platform linux
 acdev build
-acdev test e2e/m1-smoke.e2e.ts
+bun run test:unit
+acdev test --workers 1
 ```
 
-The M1 headless smoke test passed on the real ACDE 1.2.3 runtime (1 test, 0 failures). It exercised English and Chinese search, login through the actual form, category and article creation, semantic Edit-link navigation, CodeMirror 6 editing and save, article visibility after `app.reload()`, deletion, logout persistence, and rejection of an unauthenticated write. The Linux platform check and app build also passed. The current smoke test verifies persistence across ACDE document reloads; clean-room rebuild and independent QA remain later roadmap gates.
+Unit tests pass (4 tests, 0 failures). All three headless E2E files pass on the real ACDE 1.2.3 runtime when run serially (3 passed, 0 failed): the original M1 smoke, a full visible-UI CF-1..CF-4 workflow, and a semantic-locator-only Steward workflow. They cover category/article creation, English and Chinese body search, CodeMirror 6 editing, persistence across ACDE reloads, deletion and logout. Serial execution avoids concurrent windows sharing the same app id and persisted data. Independent QA has verified M2 (P0 core checklist) and M3 (P1 Steward semantic operability) as PASS, including clean-directory `bun install --frozen-lockfile`, `acdev check --platform linux`, and `acdev build`.
 
 ## Attribution and AI disclosure
 

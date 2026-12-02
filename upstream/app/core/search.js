@@ -54,8 +54,7 @@ async function handler(query, config) {
   }
 
   if (results.length === 0) {
-    const needle = cleanQuery.toLocaleLowerCase();
-    results = documents.filter((doc) => `${doc.title || ''}\n${doc.body || ''}`.toLocaleLowerCase().includes(needle)).map((doc) => ({ ref: String(doc.id) }));
+    results = findSubstringDocuments(documents, cleanQuery);
   }
 
   // If still no results, try searching each word with fuzzy matching
@@ -74,6 +73,14 @@ async function handler(query, config) {
   );
 
   return searchResults.filter((result) => result !== null);
+}
+
+export function findSubstringDocuments(documents, query) {
+  const needle = String(query || '').toLocaleLowerCase();
+  if (!needle) return [];
+  return documents
+    .filter((doc) => `${doc.title || ''}\n${doc.body || ''}`.toLocaleLowerCase().includes(needle))
+    .map((doc) => ({ ref: String(doc.id) }));
 }
 
 async function processSearchResult(contentDir, config, query, result) {

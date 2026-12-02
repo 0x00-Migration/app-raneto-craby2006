@@ -1,11 +1,41 @@
-document.addEventListener('DOMContentLoaded', () => {
+﻿document.addEventListener('DOMContentLoaded', () => {
+  const editorSelector = '.cm-content';
+  const labelEditor = (root = document) => {
+    root.querySelectorAll?.(editorSelector).forEach((editor) => {
+      editor.setAttribute('role', 'textbox');
+      editor.setAttribute('aria-multiline', 'true');
+      editor.setAttribute('aria-label', 'Markdown editor');
+      editor.setAttribute('spellcheck', 'true');
+    });
+  };
+  labelEditor();
+  new MutationObserver((records) => records.forEach((record) =>
+    record.addedNodes.forEach((node) => {
+      if (node.nodeType === Node.ELEMENT_NODE) {
+        if (node.matches?.(editorSelector)) labelEditor(node.parentNode);
+        labelEditor(node);
+      }
+    }),
+  )).observe(document.documentElement, { childList: true, subtree: true });
+
   const field = document.getElementById('newCategory');
   const button = document.getElementById('create-category');
   if (!field || !button) return;
+  const status = document.getElementById('category-status') || (() => {
+    const element = document.createElement('p');
+    element.id = 'category-status';
+    element.setAttribute('role', 'status');
+    element.setAttribute('aria-live', 'polite');
+    button.insertAdjacentElement('afterend', element);
+    return element;
+  })();
+  let creating = false;
   const create = async () => {
     const category = field.value.trim().replace(/\s+/g, '-');
-    if (!category) return;
+    if (!category || creating) return;
+    creating = true;
     button.disabled = true;
+    status.textContent = '';
     try {
       const response = await fetch('/rn-add-category', {
         method: 'POST',
@@ -14,18 +44,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const result = await response.json();
       if (!response.ok || result.status !== 0) throw new Error(result.message || 'Category was not created');
+      status.textContent = 'Category created';
       window.location.reload();
     } catch (error) {
+      creating = false;
       button.disabled = false;
-      const status = document.getElementById('category-status') || document.createElement('p');
-      status.id = 'category-status';
       status.setAttribute('role', 'alert');
       status.textContent = error.message;
-      button.insertAdjacentElement('afterend', status);
     }
   };
   button.addEventListener('click', create);
   field.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); create(); }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      create();
+    }
   }, true);
 });

@@ -24,17 +24,23 @@
 
 <section class="home-categories">
   {{#canEdit}}
-  <div class="home-editor-actions">
-    <h5 data-is-index="true"><button type="button" class="btn btn-primary add-page" data-bs-toggle="modal" data-bs-target="#addModal" aria-label="New Article">New Article</button></h5>
-    <label for="newCategory">New Category</label>
-    <input id="newCategory" type="text" class="form-control" aria-label="New Category" />
-    <button type="button" id="create-category" class="btn btn-secondary" aria-label="Create category">Create category</button>
+  <div class="home-editor-actions card card-body mb-3" aria-label="Knowledge base editing">
+    <div class="d-flex gap-2 align-items-end flex-wrap">
+      <div><label for="newCategory" class="form-label">New Category</label>
+        <input id="newCategory" type="text" class="form-control" aria-label="New Category" /></div>
+      <button type="button" id="create-category" class="btn btn-secondary" aria-label="Create category">Create category</button>
+      <button type="button" class="btn btn-primary add-page" data-category-slug="" data-bs-toggle="modal" data-bs-target="#addModal" aria-label="New Article">New Article</button>
+    </div>
+    <p id="category-status" class="mb-0" role="status" aria-live="polite"></p>
   </div>
   {{/canEdit}}
   {{#pages}} {{#is_index}} {{#files.length}}
   <div class="col">
     <div class="card {{class}}">
-      <h2 class="card-heading">{{lang.global.mainArticles}}</h2>
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="card-heading">{{lang.global.mainArticles}}</h2>
+        {{#canEdit}}<button type="button" class="btn btn-sm btn-outline-primary add-page" data-category-slug="" data-bs-toggle="modal" data-bs-target="#addModal" aria-label="Add page in Main Articles">Add page</button>{{/canEdit}}
+      </div>
       <ul class="list-group pages">
         {{#files}}
         <li>
@@ -49,7 +55,10 @@
   {{/files.length}} {{/is_index}} {{^is_index}}
   <div class="col">
     <div class="card {{class}}">
-      <h2 class="card-heading">{{title}}</h2>
+      <div class="d-flex justify-content-between align-items-center">
+        <h2 class="card-heading">{{title}}</h2>
+        {{#canEdit}}<button type="button" class="btn btn-sm btn-outline-primary add-page" data-category-slug="{{slug}}" data-bs-toggle="modal" data-bs-target="#addModal" aria-label="Add page in {{title}}">Add page</button>{{/canEdit}}
+      </div>
       <ul class="list-group pages">
         {{#files}} {{^is_directory}}
         <li>
