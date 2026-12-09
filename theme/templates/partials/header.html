@@ -32,24 +32,24 @@
   <!-- Header -->
   <header class="header">
     <div class="container-fluid">
-      <div class="row justify-content-between">
+      <div class="row justify-content-between align-items-center g-2">
         <div class="col-auto">
           <a href="{{config.base_url}}/" class="logo">{{config.site_title}}</a>
         </div>
-        <div class="col-auto" id="search-and-login">
-          <button type="button" id="quick-open" class="btn btn-outline-secondary" aria-label="Quick Open">Quick Open</button>
-          <a href="{{config.base_url}}/_tags" class="btn btn-outline-secondary">Tags</a>
+        <div class="col-auto d-flex flex-wrap align-items-center justify-content-end gap-2" id="search-and-login">
+          <button type="button" id="quick-open" class="btn btn-outline-light" aria-label="Quick Open">Quick Open</button>
+          <a href="{{config.base_url}}/_tags" class="btn btn-outline-light">Tags</a>
           {{#config.googleoauth}}
-          <div class="float-end">
+          <div>
             {{#config.authentication}} {{#loggedIn}}
             <span id="login-username" class="me-2">{{profile.displayName}}</span>
             <a id="btnLogout" href="{{config.base_url}}/auth/logout" class="btn btn-info">{{lang.login.logout}}</a> {{/loggedIn}} {{^loggedIn}}
-            <a id="btnLogin" href="{{config.base_url}}/auth/login" class="btn btn-info ms-2">{{lang.login.login}}</a> {{/loggedIn}} {{/config.authentication}}
+            <a id="btnLogin" href="{{config.base_url}}/auth/login" class="btn btn-info">{{lang.login.login}}</a> {{/loggedIn}} {{/config.authentication}}
           </div>
           {{/config.googleoauth}}
 
           {{^config.googleoauth}}
-          <div class="float-end">
+          <div>
             {{#config.authentication}}
               {{#loggedIn}}
                 <div class="dropdown">
@@ -62,18 +62,18 @@
                 </div>
               {{/loggedIn}}
               {{^loggedIn}}
-                <a id="btnLogin" href="{{config.base_url}}/login" class="btn btn-info ms-2">{{lang.login.login}}</a>
+                <a id="btnLogin" href="{{config.base_url}}/login" class="btn btn-info">{{lang.login.login}}</a>
               {{/loggedIn}}
             {{/config.authentication}}
           </div>
           {{/config.googleoauth}}
 
-          <search class="float-end">
+          <search class="header-search">
           <form class="search-form" action="{{config.base_url}}/">
-            <div>
+            <div class="input-group flex-nowrap">
               <label class="form-label visually-hidden" for="search">{{lang.global.search}}</label>
-              <input type="search" class="form-control" name="search" id="search" size="30" value="{{search}}" placeholder="{{lang.global.search}}">
-              <button type="submit" class="btn btn-outline-primary" aria-label="Search">Search</button>
+              <input type="search" class="form-control" name="search" id="search" value="{{search}}" placeholder="{{lang.global.search}}">
+              <button type="submit" class="btn btn-light" aria-label="Search">Search</button>
             </div>
           </form>
           </search>

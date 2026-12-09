@@ -1,4 +1,19 @@
 ﻿document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('form.search-form').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = form.querySelector('input[name="search"]');
+      const query = input?.value.trim() || '';
+      const action = form.getAttribute('action') || '/';
+      if (!query) {
+        window.location.assign(action);
+        return;
+      }
+      const sep = action.includes('?') ? '&' : '?';
+      window.location.assign(`${action}${sep}search=${encodeURIComponent(query)}`);
+    });
+  });
+
   const editorSelector = '.cm-content';
   const labelEditor = (root = document) => {
     root.querySelectorAll?.(editorSelector).forEach((editor) => {

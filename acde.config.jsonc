@@ -18,7 +18,7 @@
   // picks for it; name public places in fs.roots, and declaring one is what gives the app access to it:
   // "fs": { "roots": ["documents"] }
   // (desktop, documents, downloads, music, pictures, videos).
-  "capabilities": {},
+  "capabilities": { "fs": { "roots": ["downloads"] } },
   "actions": [
     { "name": "list_articles", "description": "List categories and articles.", "inputSchema": { "type": "object", "properties": { "category": { "type": "string" } }, "additionalProperties": false }, "outputSchema": { "type": "object", "properties": { "categories": { "type": "array" }, "articles": { "type": "array" }, "totalArticles": { "type": "number" } } }, "annotations": { "readOnly": true, "destructive": false, "toolRisk": "readOnly" } },
     { "name": "read_article", "description": "Read an article and its Markdown source.", "inputSchema": { "type": "object", "properties": { "slug": { "type": "string" } }, "required": ["slug"], "additionalProperties": false }, "outputSchema": { "type": "object", "properties": { "slug": { "type": "string" }, "title": { "type": "string" }, "description": { "type": "string" }, "sort": { "type": "number" }, "body": { "type": "string" }, "rawMarkdown": { "type": "string" } } }, "annotations": { "readOnly": true, "destructive": false, "toolRisk": "readOnly" } },
